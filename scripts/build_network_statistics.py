@@ -381,4 +381,4 @@ if __name__ == "__main__":
 
     configure_logging(snakemake)
 
-    process_network_statistics(snakemake.params["network"], snakemake.output)
+    process_network_statistics(snakemake.input, snakemake.output)

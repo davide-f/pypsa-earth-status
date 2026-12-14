@@ -13,6 +13,7 @@ The script uses line coordinate data from a center-points CSV and a PyPSA networ
 It aggregates buses and lines based on region and applies specified aggregation rules.
 """
 
+import json
 import os
 
 import country_converter as coco
@@ -232,6 +233,9 @@ def aggregate_cross_country_lines(network, buscodes_path, region_shapefile=False
             line_data.append((key, line["s_nom"], line["length"]))
 
     # Sum s_nom and length per region pair
+    if not line_data:
+        return agg_network
+
     df = pd.DataFrame(line_data, columns=["regions", "s_nom", "length"])
     grouped = df.groupby("regions").sum().reset_index()
 
@@ -262,7 +266,7 @@ def export_network_lines_to_geojson(network, output_path):
     """
     if network.lines.empty:
         with open(output_path, "w") as f:
-            pass
+            json.dump({"type": "FeatureCollection", "features": []}, f)
         return
     features = []
 
@@ -302,7 +306,7 @@ if __name__ == "__main__":
     lineexist = snakemake.input["lineexist"]
     lineplan = snakemake.input["lineplan"]
     network_path = snakemake.input["network_path"]
-    shapefile = snakemake.params["shapefile"]
+    shapefile = next(iter(snakemake.input.get("shapefile", [])), False)
     country_list = snakemake.params["countries"]
 
     validate_cross_border_capacity = snakemake.params.get(
