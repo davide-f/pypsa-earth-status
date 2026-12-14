@@ -304,6 +304,10 @@ if __name__ == "__main__":
     network_path = snakemake.input["network_path"]
     shapefile = snakemake.params["shapefile"]
     country_list = snakemake.params["countries"]
+    if country_list == "auto":
+        country_list = pd.read_csv(
+            snakemake.input.country_coverage[0], dtype=str, keep_default_na=False
+        )["country"].tolist()
 
     validate_cross_border_capacity = snakemake.params.get(
         "validate_cross_border_capacity", True

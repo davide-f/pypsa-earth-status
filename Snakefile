@@ -159,6 +159,7 @@ rule build_reference_generation_irena:
 
 rule build_network_geojson:
     input:
+        country_coverage=f"{network_statistics_dir}/countries.csv",
         buscodes="data/electricity_transmission/Input - Center points.csv",
         lineexist="data/electricity_transmission/GTD-v1.1_regional_existing.csv",
         lineplan="data/electricity_transmission/GTD-v1.1_regional_planned.csv",
@@ -181,6 +182,7 @@ rule build_network_geojson:
 
 rule build_reference_statistics:
     input:
+        country_coverage=f"{network_statistics_dir}/countries.csv",
         demand_ourworldindata="resources/clean/owid_demand_data.csv",
         demand_ember="resources/clean/ember_demand_data.csv",
         cap_irena="resources/clean/irena_capacity_data.csv",
@@ -207,6 +209,7 @@ rule build_network_statistics:
     input:
         network_path=network_path,
     output:
+        country_coverage=f"{network_statistics_dir}/countries.csv",
         demand=f"{network_statistics_dir}/demand.csv",
         installed_capacity=f"{network_statistics_dir}/installed_capacity.csv",
         optimal_capacity=f"{network_statistics_dir}/optimal_capacity.csv",
