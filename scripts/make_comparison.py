@@ -210,16 +210,16 @@ def compute_line_ratios_geojson(reference_path, model_path, output_path):
     Compute the ratio of s_nom and length between model and reference networks,
     and store the results in a new GeoJSON with only ratio values.
     """
-    if os.path.getsize(model_path) <= 0:  # skip if file is empty
-        with open(output_path, "w") as f:
-            pass
-        return
-
+    # Older intermediate files may be empty when there are no cross-border lines.
     with open(reference_path, "r") as f:
-        geojson_ref = json.load(f)
+        geojson_ref = json.load(f) if os.path.getsize(reference_path) else {"features": []}
 
     with open(model_path, "r") as f:
-        geojson_model = json.load(f)
+        geojson_model = (
+            json.load(f)
+            if os.path.getsize(model_path)
+            else {"type": "FeatureCollection", "features": []}
+        )
 
     # Index reference features by line key
     ref_lines = {}
