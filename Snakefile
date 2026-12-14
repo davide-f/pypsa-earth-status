@@ -3,18 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import os
-import sys
-
-sys.path.append("./scripts")
-
-from os.path import normpath, exists, isdir
-from shutil import copyfile, move
-
-from helpers import create_country_list
-
-# Create a temporary backup of the validation results before Snakemake deletes it
-if exists("results/health_status.csv"):
-    copyfile("results/health_status.csv", "results/health_status.csv.tmp")
+from shutil import copyfile
 
 
 configfile: "config.yaml"
@@ -42,6 +31,13 @@ if validation_name:
     network_statistics_dir += f"/{validation_name}"
     results_dir += f"/{validation_name}"
     logs_dir += f"/{validation_name}"
+
+
+onstart:
+    # Preserve the standalone health report before Snakemake removes old outputs.
+    health_status_path = "results/health_status.csv"
+    if os.path.exists(health_status_path):
+        copyfile(health_status_path, f"{health_status_path}.tmp")
 
 
 rule clean:
@@ -105,7 +101,8 @@ rule build_reference_generation_ember:
 
 rule build_reference_demand_ourworldindata:
     input:
-        demand_owid="data/electricity_demand/owid-energy-data.csv",  # from https://nyc3.digitaloceanspaces.com/owid-public/data/energy/owid-energy-data.csv
+        # Source: https://nyc3.digitaloceanspaces.com/owid-public/data/energy/owid-energy-data.csv
+        demand_owid=workflow.source_path("data/electricity_demand/owid-energy-data.csv"),
     output:
         demand_owid="resources/clean/owid_demand_data.csv",
     log:
@@ -116,7 +113,8 @@ rule build_reference_demand_ourworldindata:
 
 rule build_reference_installed_capacity_irena:
     input:
-        cap_irena="data/installed_capacity/ELECSTAT_20240808-144258.csv",  # IRENA capacity data from https://pxweb.irena.org/pxweb/en/IRENASTAT/IRENASTAT__Power%20Capacity%20and%20Generation/Country_ELECSTAT_2024_H2.px/
+        # Source: https://pxweb.irena.org/pxweb/en/IRENASTAT/IRENASTAT__Power%20Capacity%20and%20Generation/Country_ELECSTAT_2024_H2.px/
+        cap_irena=workflow.source_path("data/installed_capacity/ELECSTAT_20240808-144258.csv"),
     output:
         cap_irena="resources/clean/irena_capacity_data.csv",
     log:
@@ -159,10 +157,11 @@ rule build_reference_generation_irena:
 
 rule build_network_geojson:
     input:
-        buscodes="data/electricity_transmission/Input - Center points.csv",
-        lineexist="data/electricity_transmission/GTD-v1.1_regional_existing.csv",
-        lineplan="data/electricity_transmission/GTD-v1.1_regional_planned.csv",
+        buscodes=workflow.source_path("data/electricity_transmission/Input - Center points.csv"),
+        lineexist=workflow.source_path("data/electricity_transmission/GTD-v1.1_regional_existing.csv"),
+        lineplan=workflow.source_path("data/electricity_transmission/GTD-v1.1_regional_planned.csv"),
         network_path=network_path,
+        shapefile=[validation_config["shapefile"]] if validation_config["shapefile"] else [],
     output:
         network_existing=f"{reference_statistics_dir}/network_exist.geojson",
         network_planned=f"{reference_statistics_dir}/network_planned.geojson",
@@ -171,7 +170,6 @@ rule build_network_geojson:
         f"{logs_dir}/build_network_geojson.log",
     params:
         countries=countries,
-        shapefile=validation_config["shapefile"],
         validate_cross_border_capacity=validation_config[
             "validate_cross_border_capacity"
         ],
@@ -213,15 +211,6 @@ rule build_network_statistics:
         electricity_generation=f"{network_statistics_dir}/electricity_generation.csv",
     log:
         f"{logs_dir}/build_network_statistics.log",
-    params:
-        network_path=network_path,
-        year=years,
-        countries=countries,
-        shapefile=validation_config["shapefile"],
-        validate_cross_border_capacity=validation_config[
-            "validate_cross_border_capacity"
-        ],
-        network=validation_config,
     script:
         "scripts/build_network_statistics.py"
 
