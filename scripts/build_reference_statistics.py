@@ -34,6 +34,10 @@ def process_reference_statistics(inputs, outputs, config):
     """
     year = config["network_validation"]["year"][0]
     countries = config["network_validation"]["countries"]
+    if countries == "auto":
+        countries = pd.read_csv(
+            inputs["country_coverage"][0], dtype=str, keep_default_na=False
+        )["country"].tolist()
 
     datasets = config.get("datasets", {})
     demand_source = datasets.get("demand", ["ourworldindata"])[0]

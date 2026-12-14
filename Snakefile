@@ -114,7 +114,9 @@ rule build_reference_demand_ourworldindata:
 rule build_reference_installed_capacity_irena:
     input:
         # Source: https://pxweb.irena.org/pxweb/en/IRENASTAT/IRENASTAT__Power%20Capacity%20and%20Generation/Country_ELECSTAT_2024_H2.px/
-        cap_irena=workflow.source_path("data/installed_capacity/ELECSTAT_20240808-144258.csv"),
+        cap_irena=workflow.source_path(
+            "data/installed_capacity/ELECSTAT_20240808-144258.csv"
+        ),
     output:
         cap_irena="resources/clean/irena_capacity_data.csv",
     log:
@@ -157,11 +159,20 @@ rule build_reference_generation_irena:
 
 rule build_network_geojson:
     input:
-        buscodes=workflow.source_path("data/electricity_transmission/Input - Center points.csv"),
-        lineexist=workflow.source_path("data/electricity_transmission/GTD-v1.1_regional_existing.csv"),
-        lineplan=workflow.source_path("data/electricity_transmission/GTD-v1.1_regional_planned.csv"),
+        country_coverage=f"{network_statistics_dir}/countries.csv",
+        buscodes=workflow.source_path(
+            "data/electricity_transmission/Input - Center points.csv"
+        ),
+        lineexist=workflow.source_path(
+            "data/electricity_transmission/GTD-v1.1_regional_existing.csv"
+        ),
+        lineplan=workflow.source_path(
+            "data/electricity_transmission/GTD-v1.1_regional_planned.csv"
+        ),
         network_path=network_path,
-        shapefile=[validation_config["shapefile"]] if validation_config["shapefile"] else [],
+        shapefile=(
+            [validation_config["shapefile"]] if validation_config["shapefile"] else []
+        ),
     output:
         network_existing=f"{reference_statistics_dir}/network_exist.geojson",
         network_planned=f"{reference_statistics_dir}/network_planned.geojson",
@@ -179,6 +190,7 @@ rule build_network_geojson:
 
 rule build_reference_statistics:
     input:
+        country_coverage=f"{network_statistics_dir}/countries.csv",
         demand_ourworldindata="resources/clean/owid_demand_data.csv",
         demand_ember="resources/clean/ember_demand_data.csv",
         cap_irena="resources/clean/irena_capacity_data.csv",
@@ -205,6 +217,7 @@ rule build_network_statistics:
     input:
         network_path=network_path,
     output:
+        country_coverage=f"{network_statistics_dir}/countries.csv",
         demand=f"{network_statistics_dir}/demand.csv",
         installed_capacity=f"{network_statistics_dir}/installed_capacity.csv",
         optimal_capacity=f"{network_statistics_dir}/optimal_capacity.csv",

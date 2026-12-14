@@ -137,6 +137,15 @@ def process_network_statistics(inputs, outputs):
     # Extract electricity demand
     electricity_buses = get_electricity_buses(network)
 
+    countries = sorted(
+        set(network.buses.loc[electricity_buses, "country"].dropna()) - {""}
+    )
+    if not countries:
+        raise ValueError("The network has no country labels on its electricity buses.")
+    pd.Series(countries, name="country").to_csv(
+        outputs["country_coverage"], index=False
+    )
+
     generator_carriers = (
         network.generators["carrier"].fillna("").astype(str).str.strip().str.casefold()
     )
