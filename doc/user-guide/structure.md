@@ -196,7 +196,8 @@ All figures are stored in `results/figures/`.
 The workflow is controlled by `config.yaml`, which defines:
 
 - The path to the PyPSA network to validate
-- The list of countries included in the validation
+- The list of countries included in the validation, or `countries: auto` to
+  read the labels on the network's electricity buses
 - Optional geographic inputs (e.g. shapefiles)
 - Which reference datasets are enabled
 

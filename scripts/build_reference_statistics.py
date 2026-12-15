@@ -28,18 +28,9 @@ def filter_data_by_config(df, column, valid_values):
     return df[df[column].isin(valid_values)]
 
 
-def process_reference_statistics(inputs, outputs, config):
-    """
-    Processes demand, installed capacity, and generation data based on specified years and countries.
-    """
-    year = config["network_validation"]["year"][0]
-    countries = config["network_validation"]["countries"]
-    if countries == "auto":
-        countries = pd.read_csv(
-            inputs["country_coverage"][0], dtype=str, keep_default_na=False
-        )["country"].tolist()
-
-    datasets = config.get("datasets", {})
+def process_reference_statistics(inputs, outputs, countries, datasets, year):
+    """Write demand, capacity, and generation data for the given countries and year."""
+    # TODO: support multiple sources for each dataset type
     demand_source = datasets.get("demand", ["ourworldindata"])[0]
     capacity_source = datasets.get("installed_capacity", ["irena"])[0]
     generation_source = datasets.get("electricity_generation", ["ember"])[0]
@@ -109,6 +100,16 @@ if __name__ == "__main__":
     configure_logging(snakemake)
 
     year = snakemake.params["year"][0]
-    countries = snakemake.params["countries"]
+    countries = snakemake.params.countries
+    if countries == "auto":
+        countries = pd.read_csv(
+            snakemake.input.country_coverage, dtype=str, keep_default_na=False
+        )["country"].tolist()
 
-    process_reference_statistics(snakemake.input, snakemake.output, snakemake.config)
+    process_reference_statistics(
+        snakemake.input,
+        snakemake.output,
+        countries=countries,
+        datasets=snakemake.params.datasets,
+        year=year,
+    )
