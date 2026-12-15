@@ -310,7 +310,7 @@ if __name__ == "__main__":
     country_list = snakemake.params["countries"]
     if country_list == "auto":
         country_list = pd.read_csv(
-            snakemake.input.country_coverage[0], dtype=str, keep_default_na=False
+            snakemake.input.country_coverage, dtype=str, keep_default_na=False
         )["country"].tolist()
 
     validate_cross_border_capacity = snakemake.params.get(

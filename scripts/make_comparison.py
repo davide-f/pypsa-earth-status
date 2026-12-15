@@ -212,7 +212,9 @@ def compute_line_ratios_geojson(reference_path, model_path, output_path):
     """
     # Older intermediate files may be empty when there are no cross-border lines.
     with open(reference_path, "r") as f:
-        geojson_ref = json.load(f) if os.path.getsize(reference_path) else {"features": []}
+        geojson_ref = (
+            json.load(f) if os.path.getsize(reference_path) else {"features": []}
+        )
 
     with open(model_path, "r") as f:
         geojson_model = (

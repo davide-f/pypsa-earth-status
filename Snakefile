@@ -157,22 +157,27 @@ rule build_reference_generation_irena:
         "scripts/build_reference_generation_irena.py"
 
 
+grid_reference_inputs = dict(
+    buscodes=workflow.source_path(
+        "data/electricity_transmission/Input - Center points.csv"
+    ),
+    lineexist=workflow.source_path(
+        "data/electricity_transmission/GTD-v1.1_regional_existing.csv"
+    ),
+    lineplan=workflow.source_path(
+        "data/electricity_transmission/GTD-v1.1_regional_planned.csv"
+    ),
+    country_coverage=f"{network_statistics_dir}/countries.csv",
+    shapefile=(
+        [validation_config["shapefile"]] if validation_config["shapefile"] else []
+    ),
+)
+
+
 rule build_network_geojson:
     input:
-        country_coverage=f"{network_statistics_dir}/countries.csv",
-        buscodes=workflow.source_path(
-            "data/electricity_transmission/Input - Center points.csv"
-        ),
-        lineexist=workflow.source_path(
-            "data/electricity_transmission/GTD-v1.1_regional_existing.csv"
-        ),
-        lineplan=workflow.source_path(
-            "data/electricity_transmission/GTD-v1.1_regional_planned.csv"
-        ),
+        **grid_reference_inputs,
         network_path=network_path,
-        shapefile=(
-            [validation_config["shapefile"]] if validation_config["shapefile"] else []
-        ),
     output:
         network_existing=f"{reference_statistics_dir}/network_exist.geojson",
         network_planned=f"{reference_statistics_dir}/network_planned.geojson",
@@ -228,6 +233,15 @@ rule build_network_statistics:
         "scripts/build_network_statistics.py"
 
 
+comparison_tables = dict(
+    demand_comparison=f"{results_dir}/tables/demand.csv",
+    installed_capacity_comparison=f"{results_dir}/tables/installed_capacity.csv",
+    optimal_capacity_comparison=f"{results_dir}/tables/optimal_capacity.csv",
+    electricity_generation_comparison=f"{results_dir}/tables/electricity_generation.csv",
+    network_comparison_geojson=f"{results_dir}/network_comparison.geojson",
+)
+
+
 rule make_comparison:
     input:
         demand_network=f"{network_statistics_dir}/demand.csv",
@@ -246,13 +260,7 @@ rule make_comparison:
         ),
         network_geojson_reference=f"{reference_statistics_dir}/network_exist.geojson",
     output:
-        demand_comparison=f"{results_dir}/tables/demand.csv",
-        installed_capacity_comparison=f"{results_dir}/tables/installed_capacity.csv",
-        optimal_capacity_comparison=f"{results_dir}/tables/optimal_capacity.csv",
-        electricity_generation_comparison=(
-            f"{results_dir}/tables/electricity_generation.csv"
-        ),
-        network_comparison_geojson=f"{results_dir}/network_comparison.geojson",
+        **comparison_tables,
     log:
         f"{logs_dir}/make_comparison.log",
     params:
@@ -261,14 +269,24 @@ rule make_comparison:
         "scripts/make_comparison.py"
 
 
+visualization_outputs = dict(
+    plot_demand=f"{results_dir}/figures/demand_comparison.png",
+    plot_installed_capacity=(
+        f"{results_dir}/figures/installed_capacity_comparison.png"
+    ),
+    plot_electricity_generation=(
+        f"{results_dir}/figures/electricity_generation_comparison.png"
+    ),
+    plot_capacity_mix=f"{results_dir}/figures/capacity_mix_comparison.png",
+    plot_capacity_grid=f"{results_dir}/figures/capacity_grid_comparison.png",
+    plot_grid_network=f"{results_dir}/figures/grid_network.png",
+    line_length_by_voltage=f"{results_dir}/tables/line_length_by_voltage.csv",
+)
+
+
 rule visualize_data:
     input:
-        demand_comparison=f"{results_dir}/tables/demand.csv",
-        installed_capacity_comparison=f"{results_dir}/tables/installed_capacity.csv",
-        optimal_capacity_comparison=f"{results_dir}/tables/optimal_capacity.csv",
-        electricity_generation_comparison=(
-            f"{results_dir}/tables/electricity_generation.csv"
-        ),
+        **comparison_tables,
         osm_lines=os.path.join(
             config["plot_osm_grid_network"]["grid_path"],
             "all_clean_lines.geojson",
@@ -278,17 +296,7 @@ rule visualize_data:
             "all_clean_substations.geojson",
         ),
     output:
-        plot_demand=f"{results_dir}/figures/demand_comparison.png",
-        plot_installed_capacity=(
-            f"{results_dir}/figures/installed_capacity_comparison.png"
-        ),
-        plot_electricity_generation=(
-            f"{results_dir}/figures/electricity_generation_comparison.png"
-        ),
-        plot_capacity_mix=f"{results_dir}/figures/capacity_mix_comparison.png",
-        plot_capacity_grid=f"{results_dir}/figures/capacity_grid_comparison.png",
-        plot_grid_network=f"{results_dir}/figures/grid_network.png",
-        line_length_by_voltage=f"{results_dir}/tables/line_length_by_voltage.csv",
+        **visualization_outputs,
     log:
         f"{logs_dir}/visualize_data.log",
     params:

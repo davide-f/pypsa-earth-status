@@ -52,7 +52,6 @@ def get_electricity_production_links(network):
         return network.links.index[:0]
 
     electricity_buses = get_electricity_buses(network)
-
     bus0_is_electric = network.links["bus0"].isin(electricity_buses)
     bus1_is_electric = network.links["bus1"].isin(electricity_buses)
 
