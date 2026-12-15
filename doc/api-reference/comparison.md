@@ -22,3 +22,7 @@ API reference for the comparison and visualization steps:
 ## Module: `scripts.plot_carrier_regression`
 
 ::: scripts.plot_carrier_regression
+
+## Module: `scripts.build_carrier_summary`
+
+::: scripts.build_carrier_summary

@@ -288,12 +288,35 @@ rule plot_carrier_regression:
     log:
         f"{logs_dir}/plot_carrier_regression/{{metric}}.log",
     params:
-        carriers=regression_config["carriers"],
-        combined=regression_config["combined"],
+        carriers=config["regression_plots"]["carriers"],
+        combined=config["regression_plots"]["combined"],
     wildcard_constraints:
         metric="electricity_generation|installed_capacity",
     script:
         "scripts/plot_carrier_regression.py"
+
+
+rule build_carrier_summaries:
+    input:
+        expand(
+            f"{results_dir}/tables/{{metric}}_carrier_summary.csv",
+            metric=config["regression_plots"]["metrics"],
+        )
+
+
+rule build_carrier_summary:
+    input:
+        comparison=lambda wildcards: comparison_tables[
+            f"{wildcards.metric}_comparison"
+        ],
+    output:
+        summary=f"{results_dir}/tables/{{metric}}_carrier_summary.csv",
+    log:
+        f"{logs_dir}/build_carrier_summary/{{metric}}.log",
+    wildcard_constraints:
+        metric="electricity_generation|installed_capacity",
+    script:
+        "scripts/build_carrier_summary.py"
 
 
 visualization_outputs = dict(
