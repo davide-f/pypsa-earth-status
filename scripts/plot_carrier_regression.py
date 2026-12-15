@@ -38,29 +38,21 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 import numpy as np
-from helpers import configure_logging, read_csv_nafix
-
-# Comparison table units are GWh and MW. Display TWh and GW.
-METRICS = {
-    "electricity_generation": ("generation", "Electricity generation", "TWh"),
-    "installed_capacity": ("capacity", "Installed capacity", "GW"),
-}
+from helpers import (
+    CARRIER_COMPARISON_METRICS,
+    configure_logging,
+    read_carrier_comparison,
+)
 
 
 def plot_comparison(data, metric, output, colors, carrier=None):
     """Plot the one-to-one line and, for individual carriers, a log–log fit."""
-    suffix, label, unit = METRICS[metric]
+    suffix, label, unit = CARRIER_COMPARISON_METRICS[metric]
     x = f"reference_{suffix}"
     y = f"network_{suffix}"
     values = data[[x, y]].to_numpy(dtype=float)
     valid = (np.isfinite(values) & (values > 0)).all(axis=1)
     points = data.loc[valid]
-    sources = ", ".join(sorted(data["reference_source"].dropna().unique()))
-    reference = {
-        "ember": "Ember",
-        "irena": "IRENA",
-        "ourworldindata": "OWID",
-    }.get(sources, sources or "Reference")
 
     fig, ax = plt.subplots(figsize=(8, 5), layout="constrained")
     ax.set(xscale="log", yscale="log")
@@ -108,10 +100,10 @@ def plot_comparison(data, metric, output, colors, carrier=None):
             fontsize="small",
         )
 
-    title = f"{label}: PyPSA vs {reference}"
+    title = f"{label}: PyPSA vs Reference"
     if carrier is not None:
         title += f" ({carrier})"
-    ax.set(title=title, xlabel=f"{reference} ({unit})", ylabel=f"PyPSA ({unit})")
+    ax.set(title=title, xlabel=f"Reference ({unit})", ylabel=f"PyPSA ({unit})")
     ax.grid(which="major", alpha=0.5)
     ax.set_axisbelow(True)
     fig.savefig(output, dpi=150)
@@ -120,10 +112,7 @@ def plot_comparison(data, metric, output, colors, carrier=None):
 
 def plot_regressions(comparison, output, metric, carriers, combined):
     """Write the combined plot and the requested individual carrier plots."""
-    suffix, _, _ = METRICS[metric]
-    columns = [f"reference_{suffix}", f"network_{suffix}"]
-    data = read_csv_nafix(comparison)
-    data[columns] = data[columns].astype(float) / 1000
+    data = read_carrier_comparison(comparison, metric)
     available = sorted(data["carrier"].dropna().unique())
     selected = available if carriers == "all" else carriers
     if not isinstance(selected, list):

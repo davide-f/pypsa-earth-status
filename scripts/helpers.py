@@ -20,6 +20,13 @@ NA_VALUES = ["NULL", "", "N/A", "NAN", "NaN", "nan", "Nan", "n/a", "null"]
 REGIONS_CONFIG = "regions_definition_config.yaml"
 
 
+# Comparison table units are GWh and MW. Display TWh and GW.
+CARRIER_COMPARISON_METRICS = {
+    "electricity_generation": ("generation", "Electricity generation", "TWh"),
+    "installed_capacity": ("capacity", "Installed capacity", "GW"),
+}
+
+
 IRENA_TECHNOLOGY_MAPPING = {
     "Solar photovoltaic": "solar",
     "Solar thermal energy": "solar",
@@ -323,6 +330,15 @@ def read_csv_nafix(file, **kwargs):
     if os.stat(file).st_size > 0:
         return pd.read_csv(file, **kwargs)
     return pd.DataFrame()
+
+
+def read_carrier_comparison(file, metric):
+    """Read a carrier comparison table and convert its values to TWh or GW."""
+    suffix, _, _ = CARRIER_COMPARISON_METRICS[metric]
+    columns = [f"reference_{suffix}", f"network_{suffix}"]
+    data = read_csv_nafix(file, usecols=["carrier", *columns])
+    data[columns] = data[columns].astype(float) / 1000
+    return data
 
 
 def to_csv_nafix(df, path, **kwargs):
