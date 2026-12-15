@@ -269,6 +269,33 @@ rule make_comparison:
         "scripts/make_comparison.py"
 
 
+
+rule plot_regression:
+    input:
+        expand(
+            f"{results_dir}/figures/regression/{{metric}}",
+            metric=config["regression_plots"]["metrics"],
+        ),
+
+
+rule plot_carrier_regression:
+    input:
+        comparison=lambda wildcards: comparison_tables[
+            f"{wildcards.metric}_comparison"
+        ],
+    output:
+        plots=directory(regression_directory),
+    log:
+        f"{logs_dir}/plot_carrier_regression/{{metric}}.log",
+    params:
+        carriers=regression_config["carriers"],
+        combined=regression_config["combined"],
+    wildcard_constraints:
+        metric="electricity_generation|installed_capacity",
+    script:
+        "scripts/plot_carrier_regression.py"
+
+
 visualization_outputs = dict(
     plot_demand=f"{results_dir}/figures/demand_comparison.png",
     plot_installed_capacity=(

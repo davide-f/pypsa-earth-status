@@ -18,3 +18,7 @@ API reference for the comparison and visualization steps:
 ## Module: `scripts.visualize_data`
 
 ::: scripts.visualize_data
+
+## Module: `scripts.plot_carrier_regression`
+
+::: scripts.plot_carrier_regression
