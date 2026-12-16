@@ -284,7 +284,7 @@ rule plot_carrier_regression:
             f"{wildcards.metric}_comparison"
         ],
     output:
-        plots=directory(regression_directory),
+        plots=directory(f"{results_dir}/figures/regression/{{metric}}"),
     log:
         f"{logs_dir}/plot_carrier_regression/{{metric}}.log",
     params:
